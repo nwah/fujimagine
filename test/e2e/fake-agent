@@ -1,0 +1,20 @@
+#!/bin/sh
+# Stands in for the codex command: asks a question, plans, then publishes sample.xex.
+idea=$(tail -n 1) # the user's words come after the server's guidance
+say() { printf '{"type":"item.completed","item":{"type":"agent_message","text":"%s"}}\n' "$1"; }
+echo '{"type":"thread.started","thread_id":"fake"}'
+case "$idea" in
+"Build it")
+    echo '{"type":"item.started","item":{"type":"file_change","changes":[{"path":"src/main.c"}]}}'
+    .fujimagine/fujimagine status "Title screen works" >&2
+    sleep 3
+    cp "$(dirname "$0")/sample.xex" game.xex && .fujimagine/fujimagine publish game.xex >&2
+    say "It prints a line and changes colours. Press START to try it." ;;
+"You choose"|*again*)
+    .fujimagine/fujimagine name "Sample" >&2
+    .fujimagine/fujimagine plan "Sample
+- Prints a line
+- Changes colours" >&2 ;;
+*) sleep 2; say "1 Shall it have colour?\\n2 Or sound?" ;;
+esac
+echo '{"type":"turn.completed"}'

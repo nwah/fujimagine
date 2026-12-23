@@ -1,0 +1,37 @@
+#!/bin/sh
+# Asks the Fujimagine server to do something. The agent's sandbox has no
+# network, so the request and the reply are files.
+#
+#   .fujimagine/fujimagine name TEXT                    name the app
+#   .fujimagine/fujimagine status TEXT                  tell the user something
+#   .fujimagine/fujimagine plan TEXT                    ask the user to approve it
+#   .fujimagine/fujimagine build [TARGET]              compile; atari or clean
+#   .fujimagine/fujimagine preview FILE [STEP...]      run it in an emulator
+#   .fujimagine/fujimagine publish FILE [--keeps-disk] [--no-help]  offer it on the Atari
+here=$(cd "$(dirname "$0")" && pwd) || exit 1
+if [ $# -eq 0 ]; then
+    sed -n '5,10s/^# *//p' "$0"
+    exit 2
+fi
+# Where this computer has the tools, building needs no help from the server.
+if [ "$1" = build ] && [ "$(cat "$here/builder")" = native ]; then
+    cd "$here/.." && exec make "${2:-atari}"
+fi
+id=$$
+rm -f "$here/replies/$id"
+printf '%s\n' "$@" > "$here/requests/.$id" &&
+    mv "$here/requests/.$id" "$here/requests/$id" || exit 1
+tries=0
+# The reply is complete once its last line ends.
+while [ ! -s "$here/replies/$id" ] || [ -n "$(tail -c 1 "$here/replies/$id")" ]; do
+    tries=$((tries + 1))
+    if [ $tries -gt 1800 ]; then
+        echo "no answer from the Fujimagine server" >&2
+        exit 1
+    fi
+    sleep 0.2
+done
+result=$(head -n 1 "$here/replies/$id")
+tail -n +2 "$here/replies/$id"
+rm -f "$here/replies/$id"
+[ "$result" = ok ]

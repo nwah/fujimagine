@@ -1,0 +1,8 @@
+/bin/
+/dist/
+/.claude/
+_cache/
+build/
+r2r/
+.DS_Store
+*.o
