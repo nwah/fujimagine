@@ -65,7 +65,7 @@ Apps are compiled in one of two ways:
 ### Which systems are tested
 
 macOS is tested throughout, Podman on Linux only. On Linux, the setup and server screens were run in a
-container, not the agents. **Nothing has been run on Windows yet.** Claude Code has no sandbox
+container, not the agents. **On Windows it has only been started, not used.** Claude Code has no sandbox
 for shell commands there, so it gets no shell: it edits files and asks the server to build. That way of
 working is tested, on macOS. Codex brings its own Windows sandbox.
 
